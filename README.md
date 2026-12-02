@@ -1,5 +1,7 @@
 # JudgeLab
 
+[在线 Demo](https://luming2565-judgelab.streamlit.app/) · 无需登录或 API Key 即可体验 Mock 流程。
+
 JudgeLab 是用于展示 LLM-as-a-Judge 评测流程的本地 Streamlit MVP：从测试数据、评分规则和 Prompt，到机器评分、盲评、分歧分析与导出。默认数据和 Mock 分数均为合成演示，不代表真实模型或实验结论。
 
 ## Windows 快速启动
@@ -12,7 +14,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-浏览器访问终端显示的本地地址（通常是 http://localhost:8501）。关闭服务使用 Ctrl+C。数据库 `judgelab.db` 在第一次运行时自动创建，位于启动目录，请始终从项目根目录启动。备份数据库即可保存本地数据；不要上传数据库、密钥或敏感数据。
+浏览器访问终端显示的本地地址（通常是 `http://localhost:8501`）。关闭服务使用 Ctrl+C。数据库 `judgelab.db` 在第一次运行时自动创建，默认位于项目根目录。备份数据库即可保存本地数据。请勿上传数据库、密钥或敏感数据。
 
 ## 演示流程
 
@@ -31,6 +33,8 @@ python -m venv .venv
 公开应用配置真实 API 后，所有访问者都能发起消耗该密钥额度的请求。本 MVP 没有用户身份认证、访问控制和限流；建议公开演示只启用 Mock，或由部署者在受控环境配置带严格额度限制的密钥。
 
 ## Streamlit Community Cloud
+
+线上应用跟踪 `main` 分支。更新后将通过本地验证的改动提交到 GitHub 的 `main`，再打开在线 Demo 确认生效。遇到启动错误时在应用的 **Manage app** 查看日志。发布前如需保留评测结果，请先导出。
 
 部署入口是仓库根目录的 `app.py`，Python 3.12，依赖见 `requirements.txt`。首次启动自动创建 SQLite 表与默认版本；加载 Demo 使用唯一 ID 去重。数据库路径默认是项目根目录下的 `judgelab.db`，也可通过 `JUDGELAB_DB_PATH` 指定。SQLite 文件存储在运行实例本地，刷新通常保留，但休眠、重启、重新部署或实例替换后可能丢失，不能视为永久存储。公开部署中所有访问者共享数据，任何人可以查看和修改；请勿上传私人、敏感或未授权内容。需要长期保存时请及时导出，或改用有访问控制的外部持久化服务。
 

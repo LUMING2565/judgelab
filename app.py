@@ -17,7 +17,7 @@ def config_value(name, default=''):
     except (FileNotFoundError, OSError):
         return os.getenv(name, default)
 st.set_page_config(page_title='JudgeLab', page_icon='⚖️', layout='wide')
-st.markdown('<style>.block-container{max-width:1400px;padding-top:2rem} [data-testid="stMetric"]{background:#f5f7fc;padding:16px;border-radius:12px}</style>',unsafe_allow_html=True)
+st.markdown('<style>.block-container{max-width:1400px;padding-top:2rem} [data-testid="stMetric"]{background:#f5f7fc;padding:16px;border-radius:12px;color:#17233b} [data-testid="stMetric"] *{color:#17233b !important}</style>',unsafe_allow_html=True)
 
 db.seed_version('rubric','默认五维规则',json.dumps(DEFAULT_RUBRICS,ensure_ascii=False,indent=2))
 db.seed_version('prompt','默认 Judge Prompt',make_prompt(DEFAULT_RUBRICS))
@@ -56,9 +56,13 @@ def paired(run_rows, humans, samples):
     result['difference']=result['judge_score']-result['score']; return result
 
 pages=['评测工作台','测试数据管理','Rubrics 编辑器','Judge Prompt 管理','自动评分','人工评分','人机一致性分析','Bad Case 分析','评测报告']
+
+def navigate(page_name):
+    st.session_state.navigation = page_name
+
 with st.sidebar:
     st.title('⚖️ JudgeLab'); st.caption('LLM-as-a-Judge 评测实验室')
-    page=st.radio('导航',pages,label_visibility='collapsed')
+    page=st.radio('导航',pages,key='navigation',label_visibility='collapsed')
     st.divider(); st.caption('本地 SQLite · Demo 数据明确标记')
 samples=db.query('SELECT * FROM samples ORDER BY sample_id')
 runs=db.query('SELECT * FROM runs ORDER BY id DESC')
@@ -75,9 +79,16 @@ if page=='评测工作台':
     st.markdown('### Demo 操作指引')
     st.markdown('1. 在左侧「测试数据管理」载入内置数据。\n2. 查看「Rubrics 编辑器」和「Judge Prompt 管理」。\n3. 在「自动评分」选 Mock 和样本评分。\n4. 在「人工评分」对相同样本、相同规则及维度打分。\n5. 在「人机一致性分析」选择对应版本和评分员。\n6. 在「Bad Case 分析」标注分歧，再从「评测报告」导出 JSON / CSV。')
     st.markdown('### 功能导航')
-    st.write('测试数据管理 · Rubrics 管理 · Prompt 管理 · 自动评分 · 人工评分 · 人机一致性分析 · Bad Case 分析 · 报告导出')
+    nav_columns = st.columns(2)
+    for index, destination in enumerate(pages[1:]):
+        nav_columns[index % 2].button(
+            destination if destination != '评测报告' else '报告导出',
+            key=f'home_link_{index}', on_click=navigate, args=(destination,),
+            use_container_width=True,
+        )
     st.markdown('### 技术架构与评测流程')
-    st.code('CSV / JSONL → 数据校验 → Rubrics / Prompt → Mock 或兼容 API 评分\n                                             ↓\n                                   人工评分 → 一致性分析 → Bad Case → 报告',language=None)
+    st.markdown('**架构** · GitHub → Streamlit Community Cloud → JudgeLab → 实例内 SQLite')
+    st.write('CSV / JSONL → 数据校验 → Rubrics / Prompt → Mock 或兼容 API 评分 → 人工评分 → 一致性分析 → Bad Case → 报告')
     st.caption('Streamlit · Python · Pandas · Plotly · SQLite · SQLAlchemy · Pydantic')
     if runs: st.dataframe(pd.DataFrame(runs)[['id','sample_id','provider','model','status','created_at']],use_container_width=True,hide_index=True)
 
